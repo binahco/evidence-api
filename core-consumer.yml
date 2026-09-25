@@ -1,0 +1,24 @@
+# Manifest del consumidor. Contrato e inventario a la vez (ARCHITECTURE.md §2.1).
+week: 11
+name: evidence-api
+core_version: 0.10.0
+
+reused_modules:
+  - web-api-base
+  - ci-pack
+  - llm-client
+  - schema-validate
+  - test-kit
+  - secure-base
+  - cache-ratelimit
+
+new_surface:
+  - "GET /evidence: la página de evidencia (§10.1) se sirve en vivo, derivada de los core-consumer.yml y spans (sin make validate)"
+  - "GET /fleet/status: JSON por-repo (sem/core/reuso/evals/llamadas/costo) derivado de manifiestos y spans"
+  - "GET /fleet/digest: veredicto LLM validado (fleet-digest-v1) del estado de la flota, cacheado por día"
+  - prompt fleet-digest-generator (una línea de estado + ok/watch) nacido evaluado con dataset congelado
+
+estimated_new_surface: 30
+
+# Presupuesto máximo de evals en USD por semana (ARCHITECTURE.md §8.1).
+eval_budget_usd: 2.0
