@@ -101,11 +101,26 @@ def fleet_report(spans_dir: Path | None = None) -> EvidenceReport:
 
 
 def matrix_panel(report: EvidenceReport) -> str:
+    """Una línea por repo. El costo distingue medido de desconocido.
+
+    Antes imprimía `$0.0000` para todo, lo que hacía indistinguible una llamada que
+    costó cero de un repo del que no se sabe el costo. Ahora el 0 viene con su
+    procedencia: spans, cassette con modelo en la tabla de precios, o `?`.
+    """
     lines = []
     for row in report.weeks:
+        if row.calls:
+            costo = f"${row.cost_usd:.4f} (span)"
+        elif row.cassette_calls and row.cost_explained:
+            costo = f"${row.cost_usd:.4f} (cassette)"
+        elif row.cassette_calls:
+            costo = "$? (modelo fuera de la tabla de precios)"
+        else:
+            costo = "sin datos de llamada"
         lines.append(
             f"- {row.repo} · sem {row.week} · core {row.core_version} · reuso {row.reuse_pct}% · "
-            f"evals {row.prompts_with_eval}/{row.prompts} · llamadas {row.calls} · ${row.cost_usd:.4f}"
+            f"evals {row.prompts_with_eval}/{row.prompts} · llamadas {row.calls} span/"
+            f"{row.cassette_calls} cassette · {costo}"
         )
     return "\n".join(lines) or "(sin repos consumidores)"
 

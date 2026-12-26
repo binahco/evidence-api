@@ -10,10 +10,15 @@ la superficie: el **veredicto de la flota** (`fleet-digest-v1`), que nace evalua
 ```bash
 uv sync
 uv run evidence-api status   # matriz por-repo, sin LLM
-# flota: 10 consumidores
-# - commit-cli · sem 2 · core 0.3.0 · reuso 55% · evals 1/1 · llamadas 0 · $0.0000
-# - ... · evidence-api · sem 11 · core 0.10.0 · reuso 70% · evals 1/1 · llamadas 0 · $0.0000
+# flota: 22 consumidores
+# - commit-cli · sem 2 · core 0.3.0 · reuso 55% · evals 1/1 · llamadas 0 span/3 cassette · $0.0000 (cassette)
+# - ... · evidence-api · sem 11 · core 1.5.0 · reuso 70% · evals 1/1 · llamadas 0 span/4 cassette · $0.0000 (cassette)
 ```
+
+El costo se rotula con su procedencia: `(span)` viene de un span instrumentado,
+`(cassette)` de una grabación cuyo modelo está en la tabla de precios (su 0 es un
+precio medido) y `$? (modelo fuera de la tabla de precios)` cuando no se puede
+saber. Un `$0.0000` a secas confundía las tres cosas.
 
 Por HTTP (FastAPI sobre `web-api-base`):
 
